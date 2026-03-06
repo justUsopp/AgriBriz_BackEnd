@@ -1,0 +1,186 @@
+version: "3.9"
+
+# ==============================================================
+# AgriBiz Sénégal — Docker Compose (développement local)
+#
+# En production, MongoDB Atlas Free (M0) est utilisé à la place.
+# Voir DEPLOYMENT.md pour la configuration Atlas.
+# ==============================================================
+
+services:
+
+  # ---- MongoDB ----
+  mongodb:
+    image: mongo:7
+    container_name: agribiz-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - agribiz-network
+    restart: unless-stopped
+
+  # ---- API Gateway ----
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    container_name: agribiz-gateway
+    ports:
+      - "8000:8000"
+    env_file: .env
+    depends_on:
+      - mongodb
+      - auth
+      - finance
+      - market
+      - sector
+      - formalization
+      - advisory
+      - stock
+      - contact
+      - weather
+    networks:
+      - agribiz-network
+    restart: unless-stopped
+
+  # ---- Auth Service ----
+  auth:
+    build:
+      context: .
+      dockerfile: services/auth/Dockerfile
+    container_name: agribiz-auth
+    expose:
+      - "8001"
+    env_file: .env
+    depends_on:
+      - mongodb
+    networks:
+      - agribiz-network
+    restart: unless-stopped
+
+  # ---- Finance Service ----
+  finance:
+    build:
+      context: .
+      dockerfile: services/finance/Dockerfile
+    container_name: agribiz-finance
+    expose:
+      - "8002"
+    env_file: .env
+    depends_on:
+      - mongodb
+    networks:
+      - agribiz-network
+    restart: unless-stopped
+
+  # ---- Market Service ----
+  market:
+    build:
+      context: .
+      dockerfile: services/market/Dockerfile
+    container_name: agribiz-market
+    expose:
+      - "8003"
+    env_file: .env
+    depends_on:
+      - mongodb
+    networks:
+      - agribiz-network
+    restart: unless-stopped
+
+  # ---- Sector Service ----
+  sector:
+    build:
+      context: .
+      dockerfile: services/sector/Dockerfile
+    container_name: agribiz-sector
+    expose:
+      - "8004"
+    env_file: .env
+    depends_on:
+      - mongodb
+    networks:
+      - agribiz-network
+    restart: unless-stopped
+
+  # ---- Formalization Service ----
+  formalization:
+    build:
+      context: .
+      dockerfile: services/formalization/Dockerfile
+    container_name: agribiz-formalization
+    expose:
+      - "8005"
+    env_file: .env
+    depends_on:
+      - mongodb
+    networks:
+      - agribiz-network
+    restart: unless-stopped
+
+  # ---- Advisory Service ----
+  advisory:
+    build:
+      context: .
+      dockerfile: services/advisory/Dockerfile
+    container_name: agribiz-advisory
+    expose:
+      - "8006"
+    env_file: .env
+    depends_on:
+      - mongodb
+    networks:
+      - agribiz-network
+    restart: unless-stopped
+
+  # ---- Stock Service ----
+  stock:
+    build:
+      context: .
+      dockerfile: services/stock/Dockerfile
+    container_name: agribiz-stock
+    expose:
+      - "8007"
+    env_file: .env
+    depends_on:
+      - mongodb
+    networks:
+      - agribiz-network
+    restart: unless-stopped
+
+  # ---- Contact Service ----
+  contact:
+    build:
+      context: .
+      dockerfile: services/contact/Dockerfile
+    container_name: agribiz-contact
+    expose:
+      - "8008"
+    env_file: .env
+    depends_on:
+      - mongodb
+    networks:
+      - agribiz-network
+    restart: unless-stopped
+
+  # ---- Weather Service ----
+  weather:
+    build:
+      context: .
+      dockerfile: services/weather/Dockerfile
+    container_name: agribiz-weather
+    expose:
+      - "8009"
+    env_file: .env
+    networks:
+      - agribiz-network
+    restart: unless-stopped
+
+volumes:
+  mongo_data:
+
+networks:
+  agribiz-network:
+    driver: bridge

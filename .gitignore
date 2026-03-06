@@ -1,0 +1,37 @@
+# AgriBiz Sénégal — .gitignore
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Env
+.env
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+mongo_data/
+
+# Tests
+.pytest_cache/
+htmlcov/
+.coverage
+
+# Misc
+*.log

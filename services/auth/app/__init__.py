@@ -1,0 +1,1 @@
+"""Auth microservice – AgriBiz Sénégal."""
