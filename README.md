@@ -54,30 +54,34 @@ bash scripts/run_all.sh
 
 - [FEATURES.md](FEATURES.md) — Spécification des fonctionnalités
 - [ARCHITECTURE.md](ARCHITECTURE.md) — Architecture technique détaillée
-- [DEPLOYMENT.md](DEPLOYMENT.md) — Guide de déploiement Clever Cloud
+- [DEPLOYMENT.md](DEPLOYMENT.md) — Guide de déploiement Oracle Cloud
 
-## Déploiement Production (Clever Cloud + MongoDB Atlas)
+## Déploiement Production (Oracle Cloud + MongoDB Atlas)
 
 ```bash
-# 1. Créer un cluster MongoDB Atlas Free (M0) sur https://mongodb.com/atlas
-#    → Récupérer l'URI : mongodb+srv://user:pass@cluster.mongodb.net/...
+# 1. Créer une VM ARM sur Oracle Cloud Always Free
+#    → 4 OCPU, 24 Go RAM, Ubuntu 22.04
 
-# 2. Installer le CLI Clever Cloud
-brew install CleverCloud/homebrew-tap/clever-tools
+# 2. Installer Docker sur la VM
+ssh ubuntu@<OCI_IP>
+curl -fsSL https://get.docker.com | sudo sh
 
-# 3. Se connecter
-clever login
+# 3. Cloner le projet et configurer
+git clone https://github.com/<user>/AgriBriz_BackEnd.git
+cd AgriBriz_BackEnd
+cp .env.example .env.prod
+nano .env.prod  # → Configurer MONGO_URI, JWT_SECRET
 
-# 4. Créer une app (exemple : gateway)
-clever create agribiz-gateway --type python --region par
-clever env set CC_PYTHON_MODULE "gateway.app.main:app"
-clever env set CC_RUN_COMMAND "./clevercloud/run.sh"
-clever env set PYTHONPATH "/home/bas"
-clever env set JWT_SECRET "votre-secret-production"
-clever env set MONGO_URI "mongodb+srv://user:pass@cluster.mongodb.net/?retryWrites=true&w=majority"
-clever deploy
+# 4. Lancer en production
+docker compose -f docker-compose.prod.yml up -d --build
 
-# 5. Répéter pour chaque service (voir DEPLOYMENT.md)
+# 5. Vérifier
+curl http://<OCI_IP>/health
+```
+
+Ou depuis votre machine locale :
+```bash
+OCI_IP="89.168.17.178" make prod-deploy
 ```
 
 > 📖 Guide complet : [DEPLOYMENT.md](DEPLOYMENT.md)

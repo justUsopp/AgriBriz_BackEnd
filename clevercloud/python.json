@@ -1,8 +1,0 @@
-{
-    "deploy": {
-        "shutdownTimeout": 15
-    },
-    "build": {
-        "requirementsFilePath": "requirements-dev.txt"
-    }
-}

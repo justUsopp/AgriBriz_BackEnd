@@ -2,8 +2,7 @@
 Configuration de base partagée.
 Chaque microservice hérite de BaseAppSettings et ajoute ses propres champs.
 
-Compatible Clever Cloud + MongoDB Atlas Free (M0) :
-  - PORT     → port dynamique assigné par Clever Cloud
+MongoDB Atlas Free (M0) en production, MongoDB local en développement.
   - MONGO_URI → URI MongoDB Atlas (mongodb+srv://...) ou local
 """
 
@@ -14,7 +13,7 @@ class BaseAppSettings(BaseSettings):
     """Paramètres communs à tous les services."""
 
     # ---------- MongoDB Atlas ----------
-    # En production : URI Atlas  mongodb+srv://user:pass@cluster.mongodb.net/
+    # En production : URI Atlas  mongodb+srv://agribiz_app:<db_password>@cluster0.i9evbn9.mongodb.net/
     # En local :      mongodb://localhost:27017
     MONGO_URI: str = "mongodb://localhost:27017"
 
@@ -36,7 +35,7 @@ class BaseAppSettings(BaseSettings):
     # ---------- App ----------
     DEBUG: bool = True
 
-    # Port dynamique (Clever Cloud injecte $PORT)
+    # Port du service (8000 par défaut, surchargé par chaque microservice)
     PORT: int = 8000
 
     # Identifiant du service (surchargé par chaque microservice)

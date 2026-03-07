@@ -105,16 +105,25 @@ atlas-ping: ## Tester la connexion MongoDB Atlas
 		asyncio.run(client.admin.command('ping')); \
 		print('✅ Connexion MongoDB Atlas OK')"
 
-# ---- Clever Cloud ----
+# ---- Production (Oracle Cloud) ----
 
-cc-deploy: ## Configurer et déployer sur Clever Cloud
-	bash scripts/deploy_clever_cloud.sh
+prod-deploy: ## Déployer sur Oracle Cloud via SSH
+	bash scripts/deploy_oracle.sh
 
-cc-logs: ## Voir les logs de l'app liée
-	clever logs -f
+prod-up: ## Lancer les services en production
+	docker compose -f docker-compose.prod.yml up -d --build
 
-cc-status: ## Statut de l'app liée
-	clever status
+prod-down: ## Arrêter les services en production
+	docker compose -f docker-compose.prod.yml down
 
-cc-restart: ## Redémarrer l'app liée
-	clever restart
+prod-logs: ## Voir les logs en production
+	docker compose -f docker-compose.prod.yml logs -f
+
+prod-ps: ## État des services en production
+	docker compose -f docker-compose.prod.yml ps
+
+prod-restart: ## Redémarrer les services en production
+	docker compose -f docker-compose.prod.yml restart
+
+prod-ssh: ## Se connecter en SSH à la VM Oracle
+	ssh -i $${SSH_KEY:-~/.ssh/agribiz_oracle} $${SSH_USER:-ubuntu}@$${OCI_IP}

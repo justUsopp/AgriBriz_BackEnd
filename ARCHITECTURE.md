@@ -407,49 +407,52 @@ services:
 - Seul le Gateway est exposé sur le host.
 - MongoDB est accessible uniquement depuis le réseau interne.
 
-### Production (futur)
+### Production — Oracle Cloud + MongoDB Atlas (choix retenu) ☁️
 
-| Option | Détail |
-|---|---|
-| **VPS** | Hetzner / DigitalOcean (serveur à Francfort ou Amsterdam) |
-| **MongoDB** | Atlas Free M0 (MVP) → M2 / M10 ensuite |
-| **CI/CD** | GitHub Actions → build → push Docker Hub → deploy |
-| **Reverse proxy** | Caddy ou Nginx (SSL auto avec Let's Encrypt) |
-
-### Production — Clever Cloud + MongoDB Atlas (choix retenu) 🇫🇷
-
-Le déploiement cible **Clever Cloud**, PaaS français compatible avec
-notre architecture microservices. Chaque service est déployé comme une
-**application Python indépendante**, toutes pointant vers le **même repo Git**.
+Le déploiement cible **Oracle Cloud Always Free** (VM ARM Ampere).
+Tous les microservices tournent sur **une seule VM** orchestrés par
+**Docker Compose** avec **Nginx** en reverse proxy.
 La base de données est hébergée sur **MongoDB Atlas Free (M0)**.
 
 ```
-┌──────────────────── Clever Cloud ────────────────────────┐
+┌─────────────── Oracle Cloud VM (ARM) ────────────────────┐
+│                  4 OCPU · 24 Go RAM                      │
 │                                                          │
-│  ┌──────────────┐   ┌──────────────┐                    │
-│  │ agribiz-     │   │ agribiz-     │                    │
-│  │ gateway      │──►│ auth         │  ...×9 services    │
-│  │ (public)     │   │ (interne)    │                    │
-│  └──────────────┘   └──────────────┘                    │
-│         │                    │                           │
-│         └────────┬───────────┘                           │
-│                  ▼                                       │
-│  ┌─────────────────────────────────┐                    │
-│  │   MongoDB Atlas Free (M0)      │  ← cloud externe   │
-│  │   MONGO_URI=mongodb+srv://...  │    512 MB gratuit   │
-│  └─────────────────────────────────┘                    │
+│  ┌──────────────────────────────────────┐               │
+│  │  Nginx (:80 / :443)                 │ ← public      │
+│  │  reverse proxy + SSL Let's Encrypt  │               │
+│  └──────────────┬───────────────────────┘               │
+│                 │                                        │
+│                 ▼                                        │
+│  ┌──────────────────────┐                               │
+│  │  Gateway (:8000)     │                               │
+│  └──────┬───────────────┘                               │
+│         │                                                │
+│  ┌──────┴──────┐  ┌────────────┐  ┌──────────────┐     │
+│  │ Auth :8001  │  │ Finance    │  │ ...×9        │     │
+│  └─────────────┘  │ :8002      │  │ services     │     │
+│                   └────────────┘  └──────────────┘     │
+│                                                          │
 └──────────────────────────────────────────────────────────┘
+                         │
+                         ▼
+          ┌─────────────────────────────┐
+          │   MongoDB Atlas Free (M0)   │
+          │   mongodb+srv://...         │
+          │   512 MB gratuit            │
+          └─────────────────────────────┘
 ```
 
 | Aspect | Détail |
 |---|---|
-| **Plateforme** | Clever Cloud (région Paris) |
-| **Apps** | 10 apps Python (Nano gratuit → XS production) |
-| **Entrypoint** | `CC_PYTHON_MODULE` par app + `clevercloud/run.sh` |
+| **Plateforme** | Oracle Cloud Always Free (VM ARM, Paris) |
+| **VM** | `VM.Standard.A1.Flex` — 4 OCPU, 24 Go RAM, 200 Go |
+| **Orchestration** | Docker Compose (1 VM, tous les services) |
+| **Reverse proxy** | Nginx (rate limiting, gzip, SSL) |
 | **MongoDB** | Atlas Free M0 (512 MB, cluster partagé, `mongodb+srv://`) |
-| **SSL** | Automatique (Let's Encrypt) |
-| **CI/CD** | Git push → déploiement automatique |
-| **Domaine** | `*.cleverapps.io` gratuit, domaine custom possible |
+| **SSL** | Let's Encrypt via Certbot |
+| **CI/CD** | `git pull` + `docker compose up -d --build` (ou GitHub Actions) |
+| **Coût** | **0 FCFA/mois** (Always Free) |
 
 > 📖 Voir [DEPLOYMENT.md](DEPLOYMENT.md) pour le guide pas-à-pas complet.
 
